@@ -1,0 +1,11 @@
+body{
+  background-color:rgb(224, 240, 232);
+  color: rgb(10, 26, 42)
+}
+footer{
+  text-align: right;
+  padding: 10px;
+}
+input{
+  color: black
+}

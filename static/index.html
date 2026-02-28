@@ -1,0 +1,95 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Генератор турнира</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+        }
+
+        select, input, button {
+            margin-top: 10px;
+            padding: 6px;
+        }
+
+        img {
+            max-width: 100%;
+            margin-top: 20px;
+            border: 1px solid #ccc;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Создание турнира</h2>
+
+<label><b>Название турнира:</b></label><br>
+<input id="tname" type="text" placeholder="Например: Кубок 2026">
+
+<br>
+
+<label><b>Тип турнира:</b></label><br>
+<select id="mode">
+    <option value="olimp">Олимпийская</option>
+    <option value="roundrobin">Круговая</option>
+</select>
+
+<br>
+
+<label><b>Команды (каждая с новой строки):</b></label><br>
+<textarea id="teams" placeholder="Team 1&#10;Team 2&#10;Team 3"></textarea>
+
+<br>
+<button onclick="build()">Построить</button>
+
+<img id="result" alt="Здесь появится сетка">
+
+<script>
+async function build() {
+
+    const name = document.getElementById("tname").value || "Tournament";
+    const mode = document.getElementById("mode").value;
+
+    const teamsText = document.getElementById("teams").value.trim();
+
+    if (!teamsText) {
+        alert("Введите хотя бы одну команду");
+        return;
+    }
+
+    const teams = teamsText
+        .split("\n")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+    const resp = await fetch("/api/bracket.png", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ name, mode, teams })
+    });
+
+    if (!resp.ok) {
+        const err = await resp.text();
+        alert("Ошибка: " + err);
+        return;
+    }
+
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+
+    document.getElementById("result").src = url;
+}
+</script>
+
+</body>
+</html>
